@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>관리자 로그인 | 서울○○초등학교 학교 방문 사전 예약제</title>
+  <style>
+    :root {
+      --yellow: #fff6c7;
+      --yellow-deep: #ffe68a;
+      --blue: #dcecff;
+      --blue-deep: #8fb8ea;
+      --navy: #2f4a6d;
+      --ink: #33404f;
+      --muted: #7a8696;
+      --line: #d9e3ef;
+      --error: #c2410c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      color: var(--ink);
+      line-height: 1.6;
+      background:
+        radial-gradient(circle at 10% 15%, var(--yellow) 0 120px, transparent 121px),
+        radial-gradient(circle at 90% 85%, var(--blue) 0 160px, transparent 161px),
+        #fdfdfb;
+      word-break: keep-all;
+    }
+    header {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header a {
+      color: var(--navy);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    header .back {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    main { padding: 36px 16px 64px; }
+    .card {
+      max-width: 400px;
+      margin: 0 auto;
+      background: #fff;
+      border: 2px solid var(--line);
+      border-radius: 28px;
+      padding: 34px 30px 28px;
+      box-shadow: 0 12px 30px rgba(47, 74, 109, 0.08);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--yellow-deep);
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 2px 12px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      color: var(--navy);
+    }
+    .hint {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    input {
+      display: block;
+      width: 100%;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      font: inherit;
+      background: #fbfdff;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--blue-deep);
+      background: #fff;
+    }
+    button {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--blue-deep);
+      color: #fff;
+      font: inherit;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #6f9bd0;
+    }
+    button:hover:not(:disabled) { transform: translateY(1px); box-shadow: 0 3px 0 #6f9bd0; }
+    button:disabled { background: #c9d3df; box-shadow: none; cursor: wait; }
+    #message {
+      margin: 16px 0 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #fff1ec;
+      color: var(--error);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    #message:empty { display: none; }
+    .note {
+      margin: 18px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html">서울○○초등학교 학교 방문 사전 예약제</a>
+    <a class="back" href="index.html">← 방문 신청으로</a>
+  </header>
+
+  <main>
+    <form class="card" id="login-form">
+      <span class="badge">관리자 전용</span>
+      <h1>관리자 로그인</h1>
+      <p class="hint">학교에서 받은 관리자 계정으로 로그인하세요.</p>
+
+      <label for="email-input">이메일</label>
+      <input id="email-input" type="email" autocomplete="username" placeholder="you@example.com">
+
+      <label for="password-input">비밀번호</label>
+      <input id="password-input" type="password" autocomplete="current-password">
+
+      <button id="login-button" type="submit">로그인</button>
+      <p id="message" role="alert"></p>
+      <p class="note">계정이 없거나 비밀번호를 잊었다면 학교 관리자에게 문의하세요.</p>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ▼ 새 Supabase 프로젝트의 주소와 publishable 키로 바꿔 넣기 (index.html과 같은 값)
+    const SUPABASE_URL = 'https://vwuxfozkvbifqhmobudl.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GZ07JtBa52iJG-4Ln1HG-g_UsTQSy3H';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const form = document.getElementById('login-form');
+    const emailInput = document.getElementById('email-input');
+    const passwordInput = document.getElementById('password-input');
+    const loginButton = document.getElementById('login-button');
+    const message = document.getElementById('message');
+
+    // 지금 로그인한 계정이 관리자 명단(staff)에 있는지 확인한다
+    async function isStaff() {
+      const { data: userData } = await supabaseClient.auth.getUser();
+      if (!userData.user) return false;
+      const { data, error } = await supabaseClient
+        .from('staff')
+        .select('user_id')
+        .eq('user_id', userData.user.id)
+        .maybeSingle();
+      return !error && data !== null;
+    }
+
+    // 이미 로그인해 있는 관리자라면 바로 관리자 화면으로 보낸다
+    async function goIfAlreadyLoggedIn() {
+      const { data } = await supabaseClient.auth.getSession();
+      if (data.session && await isStaff()) {
+        location.replace('admin.html');
+      }
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      message.textContent = '';
+
+      if (!emailInput.value.trim() || !passwordInput.value) {
+        message.textContent = '이메일과 비밀번호를 모두 적어 주세요.';
+        return;
+      }
+
+      loginButton.disabled = true;
+      loginButton.textContent = '확인하는 중…';
+
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email: emailInput.value.trim(),
+        password: passwordInput.value
+      });
+
+      if (error) {
+        message.textContent = '이메일 또는 비밀번호가 맞지 않아요.';
+      } else if (await isStaff()) {
+        location.replace('admin.html');
+        return;
+      } else {
+        // 로그인은 됐지만 관리자 명단에 없는 계정이면 다시 내보낸다
+        await supabaseClient.auth.signOut();
+        message.textContent = '관리자로 등록된 계정이 아니에요. 학교 관리자에게 문의하세요.';
+      }
+
+      loginButton.disabled = false;
+      loginButton.textContent = '로그인';
+    });
+
+    goIfAlreadyLoggedIn();
+  </script>
+</body>
+</html>
