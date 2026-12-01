@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>관리자 화면 | 서울○○초등학교 학교 방문 사전 예약제</title>
+  <style>
+    :root {
+      --yellow: #fff8d1;
+      --yellow-line: #f3e3a0;
+      --blue: #e3efff;
+      --blue-line: #bcd4f2;
+      --blue-deep: #8fb8ea;
+      --peach: #ffe1d6;
+      --lilac: #f1d9f5;
+      --navy: #2f4a6d;
+      --ink: #33404f;
+      --muted: #7a8696;
+      --line: #d9e3ef;
+      --error: #c2410c;
+      --ok: #2f7d5b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      color: var(--ink);
+      line-height: 1.6;
+      background: #fdfdfb;
+      word-break: keep-all;
+    }
+    /* 관리자 확인이 끝나기 전에는 내용을 숨긴다 */
+    body.checking main, body.checking .topbar nav { visibility: hidden; }
+    #checking-note { text-align: center; color: var(--muted); padding: 40px 0; }
+    body:not(.checking) #checking-note { display: none; }
+
+    /* 위쪽 */
+    .topbar {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 20px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3.6vw, 28px);
+      color: var(--navy);
+    }
+    h1 small {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--blue);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    .topbar nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+    #user-email { color: var(--muted); margin-right: 4px; }
+    .small-button {
+      padding: 6px 14px;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--navy);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .small-button:hover { background: var(--blue); }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 8px 20px 60px;
+    }
+    section {
+      border-radius: 26px;
+      padding: 22px 24px 24px;
+      margin-top: 16px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .count {
+      display: inline-block;
+      min-width: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #fff;
+      font-size: 14px;
+      text-align: center;
+    }
+    .message { margin: 10px 0 0; font-weight: 600; font-size: 14px; }
+    .message:empty { display: none; }
+    .message.error { color: var(--error); }
+    .message.ok { color: var(--ok); }
+
+    /* 신청 내역 (파스텔 노랑) */
+    #pending-section { background: var(--yellow); border: 2px solid var(--yellow-line); }
+    #pending-list {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding: 4px 2px 14px;
+      scroll-snap-type: x mandatory;
+    }
+    .visit-card {
+      flex: 0 0 260px;
+      scroll-snap-align: start;
+      background: #fff;
+      border: 2px solid var(--navy);
+      border-radius: 20px;
+      padding: 14px 16px 16px;
+    }
+    .visit-card .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .visit-card .name {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 16px;
+      overflow-wrap: anywhere;
+    }
+    .visit-card dl { margin: 0; font-size: 14px; }
+    .visit-card dt { color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .visit-card dd { margin: 0; overflow-wrap: anywhere; }
+    .approve-button {
+      flex: none;
+      padding: 4px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--peach);
+      color: #9a3412;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #f4bfa9;
+    }
+    .approve-button:hover:not(:disabled) { transform: translateY(1px); box-shadow: 0 2px 0 #f4bfa9; }
+    .approve-button:disabled { opacity: .6; cursor: wait; }
+    .past-tag {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: #f1f1ef;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .empty {
+      color: var(--muted);
+      padding: 18px 4px;
+    }
+    .scroll-hint { margin: 0; font-size: 12px; color: var(--muted); text-align: center; }
+
+    /* 승인된 방문 (파스텔 파랑) */
+    #approved-section { background: var(--blue); border: 2px solid var(--blue-line); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab {
+      padding: 6px 18px;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .tab[data-range="today"] { background: #fff; }
+    .tab[data-range="week"]  { background: var(--peach); }
+    .tab[data-range="month"] { background: var(--lilac); }
+    .tab.active { border-color: var(--navy); box-shadow: 0 3px 0 rgba(47,74,109,.25); }
+    .summary { margin: 0 0 10px; font-size: 14px; color: var(--navy); }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: #fff;
+      border-radius: 16px;
+      border: 2px solid var(--blue-line);
+    }
+    table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 15px; }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { background: #f4f8ff; color: var(--navy); white-space: nowrap; }
+    th.center, td.center { text-align: center; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr.done td { background: #f3fbf6; }
+    td.when { white-space: nowrap; font-weight: 700; color: var(--navy); }
+    td.purpose, td.name { overflow-wrap: anywhere; }
+    .check {
+      width: 24px;
+      height: 24px;
+      accent-color: var(--ok);
+      cursor: pointer;
+    }
+
+    @media (max-width: 560px) {
+      .topbar { padding: 16px 14px 6px; }
+      main { padding: 6px 12px 48px; }
+      section { padding: 18px 14px 18px; border-radius: 20px; }
+      .visit-card { flex-basis: 230px; }
+    }
+  </style>
+</head>
+<body class="checking">
+  <div class="topbar">
+    <h1>서울○○초등학교 학교 방문 사전 예약제 <small>관리자</small></h1>
+    <nav>
+      <span id="user-email"></span>
+      <button class="small-button" id="refresh-button" type="button">새로고침</button>
+      <button class="small-button" id="logout-button" type="button">로그아웃</button>
+    </nav>
+  </div>
+  <p id="checking-note">관리자인지 확인하고 있어요…</p>
+
+  <main>
+    <!-- 위: 신청 내역 -->
+    <section id="pending-section">
+      <h2>신청 내역 <span class="count" id="pending-count">0</span></h2>
+      <div id="pending-list"></div>
+      <p class="scroll-hint">← 좌우로 밀어서 더 보기 →</p>
+      <p class="message" id="pending-message"></p>
+    </section>
+
+    <!-- 아래: 승인된 방문 -->
+    <section id="approved-section">
+      <div class="tabs" role="tablist">
+        <button class="tab active" type="button" data-range="today">오늘</button>
+        <button class="tab" type="button" data-range="week">이번 주</button>
+        <button class="tab" type="button" data-range="month">이번 달</button>
+      </div>
+      <p class="summary" id="summary"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">순</th>
+              <th>방문 시간</th>
+              <th>방문자명</th>
+              <th>방문 목적</th>
+              <th>핸드폰 번호</th>
+              <th class="center">방문 확인</th>
+            </tr>
+          </thead>
+          <tbody id="approved-body"></tbody>
+        </table>
+      </div>
+      <p class="message" id="approved-message"></p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ▼ 새 Supabase 프로젝트의 주소와 publishable 키로 바꿔 넣기 (index.html과 같은 값)
+    const SUPABASE_URL = 'https://vwuxfozkvbifqhmobudl.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GZ07JtBa52iJG-4Ln1HG-g_UsTQSy3H';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const $ = (id) => document.getElementById(id);
+    let currentUser = null;
+    let currentRange = 'today';
+
+    // ───── 날짜 도우미 ─────
+    const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+    const pad = (n) => String(n).padStart(2, '0');
+    const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const hm = (t) => (t || '').slice(0, 5);
+
+    function prettyDate(text) {
+      const [y, m, d] = text.split('-').map(Number);
+      const date = new Date(y, m - 1, d);
+      return m + '월 ' + d + '일 (' + DAYS[date.getDay()] + ')';
+    }
+
+    // 오늘 / 이번 주(월~일) / 이번 달의 첫날과 마지막 날
+    function rangeOf(kind) {
+      const now = new Date();
+      if (kind === 'today') {
+        return { from: ymd(now), to: ymd(now) };
+      }
+      if (kind === 'week') {
+        const monday = new Date(now);
+        monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+        const sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 6);
+        return { from: ymd(monday), to: ymd(sunday) };
+      }
+      const first = new Date(now.getFullYear(), now.getMonth(), 1);
+      const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      return { from: ymd(first), to: ymd(last) };
+    }
+
+    // 글자를 넣을 때는 언제나 textContent로 넣는다 (방문자가 적은 내용이 코드로 실행되지 않게)
+    function make(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function showMessage(id, text, type) {
+      $(id).textContent = text;
+      $(id).className = 'message ' + (type || '');
+    }
+
+    // ───── 1. 관리자만 들어오게 막기 ─────
+    async function checkAdmin() {
+      const { data: userData } = await supabaseClient.auth.getUser();
+      if (!userData.user) {
+        location.replace('login.html');
+        return false;
+      }
+      const { data, error } = await supabaseClient
+        .from('staff')
+        .select('user_id')
+        .eq('user_id', userData.user.id)
+        .maybeSingle();
+      if (error || !data) {
+        await supabaseClient.auth.signOut();
+        location.replace('login.html');
+        return false;
+      }
+      currentUser = userData.user;
+      $('user-email').textContent = currentUser.email;
+      document.body.classList.remove('checking');
+      return true;
+    }
+
+    // ───── 2. 신청 내역(대기) 카드 ─────
+    async function loadPending() {
+      const { data, error } = await supabaseClient
+        .from('visits')
+        .select('id, visitor_name, purpose, visit_date, visit_time, phone')
+        .eq('status', '대기')
+        .order('visit_date', { ascending: true })
+        .order('visit_time', { ascending: true });
+
+      const list = $('pending-list');
+      list.textContent = '';
+      if (error) {
+        showMessage('pending-message', '신청 내역을 불러오지 못했어요. (' + error.message + ')', 'error');
+        return;
+      }
+      $('pending-count').textContent = data.length;
+      if (data.length === 0) {
+        list.appendChild(make('p', 'empty', '새로 들어온 신청이 없어요.'));
+        return;
+      }
+
+      const today = ymd(new Date());
+      for (const visit of data) {
+        const card = make('article', 'visit-card');
+
+        const head = make('div', 'head');
+        head.appendChild(make('span', 'name', visit.visitor_name));
+        const button = make('button', 'approve-button', '승인');
+        button.type = 'button';
+        button.addEventListener('click', () => approve(visit, button));
+        head.appendChild(button);
+        card.appendChild(head);
+
+        const info = make('dl');
+        info.append(
+          make('dt', '', '방문 목적'), make('dd', '', visit.purpose),
+          make('dt', '', '방문 시간'), make('dd', '', prettyDate(visit.visit_date) + ' ' + hm(visit.visit_time)),
+          make('dt', '', '핸드폰 번호'), make('dd', '', visit.phone)
+        );
+        card.appendChild(info);
+
+        if (visit.visit_date < today) {
+          card.appendChild(make('span', 'past-tag', '방문 날짜가 지났어요'));
+        }
+        list.appendChild(card);
+      }
+    }
+
+    async function approve(visit, button) {
+      button.disabled = true;
+      const { data, error } = await supabaseClient
+        .from('visits')
+        .update({
+          status: '승인',
+          approved_at: new Date().toISOString(),
+          approved_by: currentUser.id
+        })
+        .eq('id', visit.id)
+        .eq('status', '대기')
+        .select('id');
+
+      if (error || !data || data.length === 0) {
+        button.disabled = false;
+        showMessage('pending-message', '승인하지 못했어요. 새로고침한 뒤 다시 해 주세요.' + (error ? ' (' + error.message + ')' : ''), 'error');
+        return;
+      }
+      showMessage('pending-message', visit.visitor_name + '님의 방문을 승인했습니다.', 'ok');
+      await refresh();
+    }
+
+    // ───── 3. 승인된 방문 표 (오늘 / 이번 주 / 이번 달) ─────
+    async function loadApproved() {
+      const range = rangeOf(currentRange);
+      const { data, error } = await supabaseClient
+        .from('visits')
+        .select('id, visitor_name, purpose, visit_date, visit_time, phone, checked_in')
+        .eq('status', '승인')
+        .gte('visit_date', range.from)
+        .lte('visit_date', range.to)
+        .order('visit_date', { ascending: true })
+        .order('visit_time', { ascending: true });
+
+      const body = $('approved-body');
+      body.textContent = '';
+      if (error) {
+        showMessage('approved-message', '방문 명단을 불러오지 못했어요. (' + error.message + ')', 'error');
+        return;
+      }
+      showMessage('approved-message', '');
+
+      const checked = data.filter((v) => v.checked_in).length;
+      $('summary').textContent = '승인된 방문 ' + data.length + '건 · 방문 확인 ' + checked + '건';
+
+      if (data.length === 0) {
+        const row = make('tr');
+        const cell = make('td', 'center empty', '이 기간에 승인된 방문이 없어요.');
+        cell.colSpan = 6;
+        row.appendChild(cell);
+        body.appendChild(row);
+        return;
+      }
+
+      data.forEach((visit, index) => {
+        const row = make('tr', visit.checked_in ? 'done' : '');
+        const when = currentRange === 'today'
+          ? hm(visit.visit_time)
+          : prettyDate(visit.visit_date) + ' ' + hm(visit.visit_time);
+
+        row.append(
+          make('td', 'center', String(index + 1)),
+          make('td', 'when', when),
+          make('td', 'name', visit.visitor_name),
+          make('td', 'purpose', visit.purpose),
+          make('td', '', visit.phone)
+        );
+
+        const checkCell = make('td', 'center');
+        const box = make('input', 'check');
+        box.type = 'checkbox';
+        box.checked = visit.checked_in;
+        box.setAttribute('aria-label', visit.visitor_name + ' 방문 확인');
+        box.addEventListener('change', () => setChecked(visit, box, row));
+        checkCell.appendChild(box);
+        row.appendChild(checkCell);
+
+        body.appendChild(row);
+      });
+    }
+
+    async function setChecked(visit, box, row) {
+      box.disabled = true;
+      const { data, error } = await supabaseClient
+        .from('visits')
+        .update({
+          checked_in: box.checked,
+          checked_at: box.checked ? new Date().toISOString() : null
+        })
+        .eq('id', visit.id)
+        .select('id');
+      box.disabled = false;
+
+      if (error || !data || data.length === 0) {
+        box.checked = !box.checked;   // 저장하지 못했으면 원래대로 되돌린다
+        showMessage('approved-message', '방문 확인을 저장하지 못했어요.' + (error ? ' (' + error.message + ')' : ''), 'error');
+        return;
+      }
+      row.classList.toggle('done', box.checked);
+      showMessage('approved-message', '');
+      loadApproved();
+    }
+
+    // ───── 4. 버튼과 자동 새로고침 ─────
+    document.querySelectorAll('.tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentRange = tab.dataset.range;
+        loadApproved();
+      });
+    });
+
+    async function refresh() {
+      await Promise.all([loadPending(), loadApproved()]);
+    }
+
+    $('refresh-button').addEventListener('click', refresh);
+    $('logout-button').addEventListener('click', async () => {
+      await supabaseClient.auth.signOut();
+      location.replace('login.html');
+    });
+
+    (async () => {
+      if (await checkAdmin()) {
+        await refresh();
+        setInterval(refresh, 60 * 1000);   // 1분마다 새 신청을 다시 불러온다
+      }
+    })();
+  </script>
+</body>
+</html>
