@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>서울OO초등학교 학교 방문 사전 예약제</title>
+  <style>
+    /* 색: 흰색 + 파스텔 노랑 + 파스텔 파랑 */
+    :root {
+      --yellow: #fff6c7;
+      --yellow-deep: #ffe68a;
+      --blue: #dcecff;
+      --blue-deep: #8fb8ea;
+      --navy: #2f4a6d;
+      --ink: #33404f;
+      --muted: #7a8696;
+      --line: #d9e3ef;
+      --pink: #ffd9d2;
+      --error: #c2410c;
+      --ok: #2f7d5b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      color: var(--ink);
+      line-height: 1.6;
+      background:
+        radial-gradient(circle at 8% 12%, var(--yellow) 0 120px, transparent 121px),
+        radial-gradient(circle at 92% 88%, var(--blue) 0 160px, transparent 161px),
+        #fdfdfb;
+      word-break: keep-all;
+    }
+
+    /* 위쪽: 제목과 관리자 로그인 */
+    header {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 36px 20px 8px;
+      text-align: center;
+      position: relative;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 5.4vw, 34px);
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+    h1 .school {
+      display: block;
+      font-size: 0.58em;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    #admin-link {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--yellow-deep);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      box-shadow: 0 3px 0 #e8c95a;
+    }
+    #admin-link:hover { transform: translateY(1px); box-shadow: 0 2px 0 #e8c95a; }
+    @media (min-width: 700px) {
+      #admin-link { position: absolute; top: 18px; right: 20px; margin: 0; }
+    }
+
+    /* 신청서 카드 */
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    .card {
+      background: #fff;
+      border: 2px solid var(--line);
+      border-radius: 28px;
+      padding: 32px 30px 28px;
+      box-shadow: 0 12px 30px rgba(47, 74, 109, 0.08);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 8px 16px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .row > label, .row > .label {
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .hint {
+      grid-column: 2;
+      margin: -4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    input[type="text"], input[type="tel"] {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      font: inherit;
+      color: var(--ink);
+      background: #fbfdff;
+      transition: border-color .15s, background .15s;
+    }
+    input[type="text"]:focus, input[type="tel"]:focus {
+      outline: none;
+      border-color: var(--blue-deep);
+      background: #fff;
+    }
+
+    /* 날짜·시간·전화번호: 숫자 칸 여러 개 */
+    .inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .inline input { text-align: center; padding: 11px 6px; }
+    .w4 { width: 78px !important; }
+    .w3 { width: 66px !important; }
+    .w2 { width: 54px !important; }
+    .unit { color: var(--muted); margin-right: 6px; }
+    .gap { width: 10px; }
+
+    /* 개인정보 동의 */
+    .privacy {
+      margin-top: 26px;
+      background: var(--yellow);
+      border-radius: 20px;
+      padding: 18px 20px;
+    }
+    .privacy h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: var(--navy);
+    }
+    .privacy-text {
+      max-height: 170px;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+    .privacy-text p { margin: 0 0 8px; }
+    .privacy-text ul { margin: 0; padding-left: 20px; }
+    .privacy-text li { margin-bottom: 4px; }
+    .agree {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .agree input {
+      width: 26px;
+      height: 26px;
+      accent-color: var(--navy);
+      cursor: pointer;
+    }
+
+    /* 신청 버튼과 안내 */
+    #submit-button {
+      display: block;
+      width: 100%;
+      margin-top: 24px;
+      padding: 15px;
+      border: 0;
+      border-radius: 18px;
+      background: var(--blue-deep);
+      color: #fff;
+      font: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #6f9bd0;
+    }
+    #submit-button:hover:not(:disabled) { transform: translateY(1px); box-shadow: 0 3px 0 #6f9bd0; }
+    #submit-button:disabled {
+      background: #c9d3df;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    #message {
+      margin: 16px 0 0;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 600;
+    }
+    #message:empty { display: none; }
+    #message.error { background: #fff1ec; color: var(--error); }
+    #message.ok { background: #e9f7ef; color: var(--ok); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 560px) {
+      .card { padding: 24px 18px 22px; border-radius: 22px; }
+      .row { grid-template-columns: 1fr; gap: 6px; }
+      .hint { grid-column: 1; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><span class="school">서울봉은초등학교</span>학교 방문 사전 예약제</h1>
+    <p class="subtitle">학교에 오시기 전에 방문을 신청해 주세요. 선생님이 확인하면 방문이 확정됩니다.</p>
+    <a id="admin-link" href="login.html">관리자 로그인</a>
+  </header>
+
+  <main>
+    <form class="card" id="visit-form" novalidate>
+      <div class="row">
+        <label for="name-input">방문자명</label>
+        <input id="name-input" type="text" maxlength="50" placeholder="예: 1학년 1반 OOO 학부모" autocomplete="off">
+      </div>
+
+      <div class="row">
+        <label for="purpose-input">방문 목적</label>
+        <input id="purpose-input" type="text" maxlength="200" placeholder="예: 담임 선생님 상담" autocomplete="off">
+      </div>
+
+      <div class="row">
+        <span class="label">방문 날짜</span>
+        <div class="inline">
+          <input id="year-input" class="num w4" type="text" inputmode="numeric" maxlength="4" aria-label="년">
+          <span class="unit">년</span>
+          <input id="month-input" class="num w2" type="text" inputmode="numeric" maxlength="2" aria-label="월">
+          <span class="unit">월</span>
+          <input id="day-input" class="num w2" type="text" inputmode="numeric" maxlength="2" aria-label="일">
+          <span class="unit">일</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label">방문 시간</span>
+        <div class="inline">
+          <input id="hour-input" class="num w2" type="text" inputmode="numeric" maxlength="2" placeholder="09" aria-label="시">
+          <span class="unit">:</span>
+          <input id="minute-input" class="num w2" type="text" inputmode="numeric" maxlength="2" placeholder="00" aria-label="분">
+        </div>
+        <p class="hint">오전 8시 30분부터 오후 4시 30분(16:30)까지 신청할 수 있어요.</p>
+      </div>
+
+      <div class="row">
+        <span class="label">핸드폰 번호</span>
+        <div class="inline">
+          <input id="phone1-input" class="num w3" type="tel" inputmode="numeric" maxlength="3" placeholder="010" aria-label="앞자리">
+          <span class="unit">-</span>
+          <input id="phone2-input" class="num w4" type="tel" inputmode="numeric" maxlength="4" aria-label="가운데 자리">
+          <span class="unit">-</span>
+          <input id="phone3-input" class="num w4" type="tel" inputmode="numeric" maxlength="4" aria-label="끝자리">
+        </div>
+      </div>
+
+      <section class="privacy">
+        <h2>개인정보 수집·이용 동의</h2>
+        <div class="privacy-text">
+          <p>서울OO초등학교는 학교 방문 사전 예약과 방문자 출입 확인을 위해 아래와 같이 개인정보를 수집·이용합니다.</p>
+          <ul>
+            <li>수집 항목: 방문자명, 핸드폰 번호, 방문 날짜·시간, 방문 목적</li>
+            <li>수집·이용 목적: 학교 방문 예약 접수와 승인, 방문 당일 출입 확인, 방문 일정 관련 연락</li>
+            <li>보유·이용 기간: 방문일로부터 1년이 지나면 지체 없이 파기</li>
+            <li>열람 범위: 우리 학교 관리자(교직원)만 볼 수 있으며, 다른 곳에 제공하지 않음</li>
+            <li>동의를 거부할 권리: 동의하지 않을 수 있으나, 동의하지 않으면 온라인 방문 신청을 할 수 없습니다. 이 경우 학교로 전화해 방문을 예약해 주세요.</li>
+          </ul>
+        </div>
+        <label class="agree" for="agree-input">
+          위 내용에 동의합니다 (필수)
+          <input id="agree-input" type="checkbox">
+        </label>
+      </section>
+
+      <button id="submit-button" type="submit" disabled>방문 신청하기</button>
+      <p id="message" role="status"></p>
+    </form>
+
+    <footer>신청한 내용을 고치거나 취소하려면 학교로 연락해 주세요.</footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ▼ 어제 쓰신 것과 같은 Supabase 주소와 publishable 키 (공개돼도 되는 키)
+    const SUPABASE_URL = 'https://vwuxfozkvbifqhmobudl.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GZ07JtBa52iJG-4Ln1HG-g_UsTQSy3H';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const $ = (id) => document.getElementById(id);
+    const form = $('visit-form');
+    const agreeInput = $('agree-input');
+    const submitButton = $('submit-button');
+    const message = $('message');
+
+    // 올해를 미리 채워 둔다
+    $('year-input').value = new Date().getFullYear();
+
+    // 숫자 칸: 숫자 말고는 지우고, 칸이 다 차면 다음 칸으로 넘어간다
+    const numberInputs = Array.from(document.querySelectorAll('.num'));
+    numberInputs.forEach((input, index) => {
+      input.addEventListener('input', () => {
+        input.value = input.value.replace(/[^0-9]/g, '');
+        const next = numberInputs[index + 1];
+        if (input.value.length === input.maxLength && next) next.focus();
+      });
+    });
+
+    // 동의 칸에 체크해야 신청 버튼이 눌린다
+    agreeInput.addEventListener('change', () => {
+      submitButton.disabled = !agreeInput.checked;
+    });
+
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = type;
+    }
+
+    const pad = (n) => String(n).padStart(2, '0');
+
+    // 입력한 내용을 확인하고, 문제가 있으면 안내 문장을 돌려준다
+    function check() {
+      const name = $('name-input').value.trim();
+      const purpose = $('purpose-input').value.trim();
+      const y = Number($('year-input').value);
+      const m = Number($('month-input').value);
+      const d = Number($('day-input').value);
+      const hh = $('hour-input').value;
+      const mm = $('minute-input').value;
+      const p1 = $('phone1-input').value;
+      const p2 = $('phone2-input').value;
+      const p3 = $('phone3-input').value;
+
+      if (!name) return { error: '방문자명을 적어 주세요.' };
+      if (!purpose) return { error: '방문 목적을 적어 주세요.' };
+
+      const date = new Date(y, m - 1, d);
+      const realDate = date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
+      if (!y || !m || !d || !realDate) return { error: '방문 날짜를 바르게 적어 주세요. (예: 2026년 12월 3일)' };
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (date < today) return { error: '오늘이나 오늘 이후 날짜만 신청할 수 있어요.' };
+
+      if (hh === '' || mm === '' || Number(hh) > 23 || Number(mm) > 59) {
+        return { error: '방문 시간을 바르게 적어 주세요. (예: 14 : 30)' };
+      }
+      const minutes = Number(hh) * 60 + Number(mm);
+      if (minutes < 8 * 60 + 30 || minutes > 16 * 60 + 30) {
+        return { error: '방문 시간은 8시 30분부터 16시 30분 사이로 적어 주세요.' };
+      }
+
+      if (!/^01[0-9]$/.test(p1) || !/^[0-9]{3,4}$/.test(p2) || !/^[0-9]{4}$/.test(p3)) {
+        return { error: '핸드폰 번호를 바르게 적어 주세요. (예: 010 - 1234 - 5678)' };
+      }
+      if (!agreeInput.checked) return { error: '개인정보 수집·이용에 동의해야 신청할 수 있어요.' };
+
+      return {
+        visit: {
+          visitor_name: name,
+          purpose: purpose,
+          visit_date: y + '-' + pad(m) + '-' + pad(d),
+          visit_time: pad(hh) + ':' + pad(mm),
+          phone: p1 + '-' + p2 + '-' + p3,
+          agreed: true
+        }
+      };
+    }
+
+    // 신청하기
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const result = check();
+      if (result.error) {
+        showMessage(result.error, 'error');
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = '보내는 중…';
+
+      const { error } = await supabaseClient.from('visits').insert(result.visit);
+
+      submitButton.textContent = '방문 신청하기';
+      if (error) {
+        submitButton.disabled = false;
+        showMessage('신청을 보내지 못했어요. 잠시 뒤 다시 해 주세요. (' + error.message + ')', 'error');
+        return;
+      }
+
+      form.reset();
+      $('year-input').value = new Date().getFullYear();
+      submitButton.disabled = true;
+      showMessage('신청이 접수되었습니다. 선생님이 확인하면 방문이 확정됩니다.', 'ok');
+    });
+  </script>
+</body>
+</html>
