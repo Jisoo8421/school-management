@@ -158,6 +158,34 @@
     }
     .approve-button:hover:not(:disabled) { transform: translateY(1px); box-shadow: 0 2px 0 #f4bfa9; }
     .approve-button:disabled { opacity: .6; cursor: wait; }
+    .card-buttons { display: flex; gap: 6px; flex: none; }
+    .reject-button {
+      flex: none;
+      padding: 4px 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--muted);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reject-button:hover:not(:disabled) { background: #f6f6f4; color: var(--error); border-color: #f4bfa9; }
+    .reject-button:disabled { opacity: .6; cursor: wait; }
+    .delete-button {
+      padding: 3px 12px;
+      border: 2px solid #f4bfa9;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--error);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .delete-button:hover:not(:disabled) { background: #fff1ec; }
+    .delete-button:disabled { opacity: .6; cursor: wait; }
     .past-tag {
       display: inline-block;
       margin-top: 8px;
@@ -197,7 +225,7 @@
       border-radius: 16px;
       border: 2px solid var(--blue-line);
     }
-    table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 15px; }
+    table { width: 100%; min-width: 800px; border-collapse: collapse; font-size: 15px; }
     th, td {
       padding: 10px 12px;
       border-bottom: 1px solid var(--line);
@@ -263,6 +291,7 @@
               <th>방문 목적</th>
               <th>핸드폰 번호</th>
               <th class="center">방문 확인</th>
+              <th class="center">취소</th>
             </tr>
           </thead>
           <tbody id="approved-body"></tbody>
@@ -376,10 +405,15 @@
 
         const head = make('div', 'head');
         head.appendChild(make('span', 'name', visit.visitor_name));
-        const button = make('button', 'approve-button', '승인');
-        button.type = 'button';
-        button.addEventListener('click', () => approve(visit, button));
-        head.appendChild(button);
+        const buttons = make('div', 'card-buttons');
+        const approveButton = make('button', 'approve-button', '승인');
+        approveButton.type = 'button';
+        approveButton.addEventListener('click', () => approve(visit, approveButton));
+        const rejectButton = make('button', 'reject-button', '반려');
+        rejectButton.type = 'button';
+        rejectButton.addEventListener('click', () => reject(visit, rejectButton));
+        buttons.append(approveButton, rejectButton);
+        head.appendChild(buttons);
         card.appendChild(head);
 
         const info = make('dl');
@@ -419,6 +453,48 @@
       await refresh();
     }
 
+    // 반려: 받아들이지 않는 신청을 지운다 (되돌릴 수 없음)
+    async function reject(visit, button) {
+      const ok = confirm(visit.visitor_name + '님의 신청을 반려할까요?\n반려하면 신청 내역이 지워지고 되돌릴 수 없어요.\n방문자에게는 따로 연락해 주세요.');
+      if (!ok) return;
+      button.disabled = true;
+      const done = await removeVisit(visit.id, 'pending-message');
+      if (!done) {
+        button.disabled = false;
+        return;
+      }
+      showMessage('pending-message', visit.visitor_name + '님의 신청을 반려했습니다.', 'ok');
+      await refresh();
+    }
+
+    // 승인된 방문 취소: 표에서 지운다 (되돌릴 수 없음)
+    async function cancelVisit(visit, button) {
+      const ok = confirm(visit.visitor_name + '님의 방문(' + prettyDate(visit.visit_date) + ' ' + hm(visit.visit_time) + ')을 취소하고 지울까요?\n지우면 되돌릴 수 없어요.');
+      if (!ok) return;
+      button.disabled = true;
+      const done = await removeVisit(visit.id, 'approved-message');
+      if (!done) {
+        button.disabled = false;
+        return;
+      }
+      showMessage('approved-message', visit.visitor_name + '님의 방문을 취소했습니다.', 'ok');
+      await refresh();
+    }
+
+    // 반려와 취소가 함께 쓰는 지우기
+    async function removeVisit(id, messageId) {
+      const { data, error } = await supabaseClient
+        .from('visits')
+        .delete()
+        .eq('id', id)
+        .select('id');
+      if (error || !data || data.length === 0) {
+        showMessage(messageId, '지우지 못했어요. 새로고침한 뒤 다시 해 주세요.' + (error ? ' (' + error.message + ')' : ''), 'error');
+        return false;
+      }
+      return true;
+    }
+
     // ───── 3. 승인된 방문 표 (오늘 / 이번 주 / 이번 달) ─────
     async function loadApproved() {
       const range = rangeOf(currentRange);
@@ -437,15 +513,13 @@
         showMessage('approved-message', '방문 명단을 불러오지 못했어요. (' + error.message + ')', 'error');
         return;
       }
-      showMessage('approved-message', '');
-
       const checked = data.filter((v) => v.checked_in).length;
       $('summary').textContent = '승인된 방문 ' + data.length + '건 · 방문 확인 ' + checked + '건';
 
       if (data.length === 0) {
         const row = make('tr');
         const cell = make('td', 'center empty', '이 기간에 승인된 방문이 없어요.');
-        cell.colSpan = 6;
+        cell.colSpan = 7;
         row.appendChild(cell);
         body.appendChild(row);
         return;
@@ -473,6 +547,13 @@
         box.addEventListener('change', () => setChecked(visit, box, row));
         checkCell.appendChild(box);
         row.appendChild(checkCell);
+
+        const deleteCell = make('td', 'center');
+        const deleteButton = make('button', 'delete-button', '삭제');
+        deleteButton.type = 'button';
+        deleteButton.addEventListener('click', () => cancelVisit(visit, deleteButton));
+        deleteCell.appendChild(deleteButton);
+        row.appendChild(deleteCell);
 
         body.appendChild(row);
       });
