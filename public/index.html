@@ -116,6 +116,28 @@
       background: #fbfdff;
       transition: border-color .15s, background .15s;
     }
+    select {
+      padding: 11px 36px 11px 14px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      font: inherit;
+      color: var(--ink);
+      background: #fbfdff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232f4a6d' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;
+      appearance: none;
+      cursor: pointer;
+    }
+    select:focus { outline: none; border-color: var(--blue-deep); background-color: #fff; }
+    input[type="email"], input.email-part {
+      padding: 11px 14px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      font: inherit;
+      color: var(--ink);
+      background: #fbfdff;
+    }
+    .inline input.email-part { width: 160px; text-align: left; padding: 11px 14px; }
+    input.email-part:focus { outline: none; border-color: var(--blue-deep); background: #fff; }
+    #domain-input[hidden] { display: none; }
     input[type="text"]:focus, input[type="tel"]:focus {
       outline: none;
       border-color: var(--blue-deep);
@@ -219,26 +241,57 @@
       .card { padding: 24px 18px 22px; border-radius: 22px; }
       .row { grid-template-columns: 1fr; gap: 6px; }
       .hint { grid-column: 1; margin: 0; }
+      .inline input.email-part { width: 100%; }
+      .email-box { display: grid !important; grid-template-columns: 1fr auto; }
+      .email-box select, .email-box #domain-input { grid-column: 1 / -1; }
     }
   </style>
 </head>
 <body>
   <header>
     <h1><span class="school">서울○○초등학교</span>학교 방문 사전 예약제</h1>
-    <p class="subtitle">학교에 오시기 전에 방문을 신청해 주세요. 선생님이 확인하면 방문이 확정됩니다.</p>
+    <p class="subtitle">학교에 오시기 전에 방문 상담을 신청해 주세요. 담임 선생님이 확인하면 결과를 이메일로 알려 드립니다.</p>
     <a id="admin-link" href="login.html">관리자 로그인</a>
   </header>
 
   <main>
     <form class="card" id="visit-form" novalidate>
       <div class="row">
-        <label for="name-input">방문자명</label>
-        <input id="name-input" type="text" maxlength="50" placeholder="예: 1학년 1반 OOO 학부모" autocomplete="off">
+        <label for="name-input">신청인 이름</label>
+        <input id="name-input" type="text" maxlength="30" placeholder="예: 홍길동 어머니" autocomplete="off">
       </div>
 
       <div class="row">
-        <label for="purpose-input">방문 목적</label>
-        <input id="purpose-input" type="text" maxlength="200" placeholder="예: 담임 선생님 상담" autocomplete="off">
+        <label for="child-input">자녀 이름</label>
+        <input id="child-input" type="text" maxlength="20" placeholder="예: 홍길동" autocomplete="off">
+      </div>
+
+      <div class="row">
+        <span class="label">자녀 학년·반</span>
+        <div class="inline">
+          <select id="grade-select" aria-label="학년">
+            <option value="">학년 고르기</option>
+            <option value="1">1학년</option>
+            <option value="2">2학년</option>
+            <option value="3">3학년</option>
+            <option value="4">4학년</option>
+            <option value="5">5학년</option>
+            <option value="6">6학년</option>
+          </select>
+          <select id="class-select" aria-label="반">
+            <option value="">반 고르기</option>
+            <option value="1">1반</option>
+            <option value="2">2반</option>
+            <option value="3">3반</option>
+            <option value="4">4반</option>
+          </select>
+        </div>
+        <p class="hint">고른 반의 담임 선생님께 신청이 전달됩니다.</p>
+      </div>
+
+      <div class="row">
+        <label for="purpose-input">상담 목적</label>
+        <input id="purpose-input" type="text" maxlength="200" placeholder="예: 교우 관계 상담" autocomplete="off">
       </div>
 
       <div class="row">
@@ -256,33 +309,42 @@
       <div class="row">
         <span class="label">방문 시간</span>
         <div class="inline">
-          <input id="hour-input" class="num w2" type="text" inputmode="numeric" maxlength="2" placeholder="09" aria-label="시">
+          <input id="hour-input" class="num w2" type="text" inputmode="numeric" maxlength="2" aria-label="시">
           <span class="unit">:</span>
-          <input id="minute-input" class="num w2" type="text" inputmode="numeric" maxlength="2" placeholder="00" aria-label="분">
+          <input id="minute-input" class="num w2" type="text" inputmode="numeric" maxlength="2" aria-label="분">
         </div>
-        <p class="hint">오전 8시 30분부터 오후 4시 30분(16:30)까지 신청할 수 있어요.</p>
+        <p class="hint">24시간으로 적어 주세요. 예: 14 : 30 (오전 8시 30분 ~ 오후 4시 30분)</p>
       </div>
 
       <div class="row">
-        <span class="label">핸드폰 번호</span>
-        <div class="inline">
-          <input id="phone1-input" class="num w3" type="tel" inputmode="numeric" maxlength="3" placeholder="010" aria-label="앞자리">
-          <span class="unit">-</span>
-          <input id="phone2-input" class="num w4" type="tel" inputmode="numeric" maxlength="4" aria-label="가운데 자리">
-          <span class="unit">-</span>
-          <input id="phone3-input" class="num w4" type="tel" inputmode="numeric" maxlength="4" aria-label="끝자리">
+        <label for="email-id-input">이메일</label>
+        <div class="inline email-box">
+          <input id="email-id-input" class="email-part" type="text" inputmode="email" maxlength="64" placeholder="아이디" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <span class="unit">@</span>
+          <select id="domain-select" aria-label="이메일 주소 뒤쪽 고르기">
+            <option value="naver.com">naver.com</option>
+            <option value="gmail.com">gmail.com</option>
+            <option value="daum.net">daum.net</option>
+            <option value="hanmail.net">hanmail.net</option>
+            <option value="kakao.com">kakao.com</option>
+            <option value="nate.com">nate.com</option>
+            <option value="icloud.com">icloud.com</option>
+            <option value="direct">직접 입력</option>
+          </select>
+          <input id="domain-input" class="email-part" type="text" maxlength="100" placeholder="예: school.ac.kr" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
         </div>
+        <p class="hint">승인·반려 결과를 이 이메일로 알려 드려요.</p>
       </div>
 
       <section class="privacy">
         <h2>개인정보 수집·이용 동의</h2>
         <div class="privacy-text">
-          <p>서울○○초등학교는 학교 방문 사전 예약과 방문자 출입 확인을 위해 아래와 같이 개인정보를 수집·이용합니다.</p>
+          <p>서울○○초등학교는 학교 방문 상담 사전 예약과 방문자 출입 확인을 위해 아래와 같이 개인정보를 수집·이용합니다.</p>
           <ul>
-            <li>수집 항목: 방문자명, 핸드폰 번호, 방문 날짜·시간, 방문 목적</li>
-            <li>수집·이용 목적: 학교 방문 예약 접수와 승인, 방문 당일 출입 확인, 방문 일정 관련 연락</li>
+            <li>수집 항목: 신청인 이름, 자녀 이름·학년·반, 이메일, 방문 날짜·시간, 상담 목적</li>
+            <li>수집·이용 목적: 방문 상담 예약 접수와 승인·반려, 결과 안내 이메일 발송, 방문 당일 출입 확인</li>
             <li>보유·이용 기간: 방문일로부터 1년이 지나면 지체 없이 파기</li>
-            <li>열람 범위: 우리 학교 관리자(교직원)만 볼 수 있으며, 다른 곳에 제공하지 않음</li>
+            <li>열람 범위: 우리 학교에서 승인받은 교직원(담임교사·보안관 등)만 볼 수 있으며, 다른 곳에 제공하지 않음</li>
             <li>동의를 거부할 권리: 동의하지 않을 수 있으나, 동의하지 않으면 온라인 방문 신청을 할 수 없습니다. 이 경우 학교로 전화해 방문을 예약해 주세요.</li>
           </ul>
         </div>
@@ -292,7 +354,7 @@
         </label>
       </section>
 
-      <button id="submit-button" type="submit" disabled>방문 신청하기</button>
+      <button id="submit-button" type="submit" disabled>방문 상담 신청하기</button>
       <p id="message" role="status"></p>
     </form>
 
@@ -301,7 +363,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // ▼ 어제 쓰신 것과 같은 Supabase 주소와 publishable 키 (공개돼도 되는 키)
+    // ▼ Supabase 주소와 publishable 키 (공개돼도 되는 키)
     const SUPABASE_URL = 'https://vwuxfozkvbifqhmobudl.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GZ07JtBa52iJG-4Ln1HG-g_UsTQSy3H';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -330,6 +392,14 @@
       submitButton.disabled = !agreeInput.checked;
     });
 
+    // 이메일 뒤쪽: '직접 입력'을 고르면 칸이 나타난다
+    const domainSelect = $('domain-select');
+    const domainInput = $('domain-input');
+    domainSelect.addEventListener('change', () => {
+      domainInput.hidden = domainSelect.value !== 'direct';
+      if (!domainInput.hidden) domainInput.focus();
+    });
+
     function showMessage(text, type) {
       message.textContent = text;
       message.className = type;
@@ -340,22 +410,27 @@
     // 입력한 내용을 확인하고, 문제가 있으면 안내 문장을 돌려준다
     function check() {
       const name = $('name-input').value.trim();
+      const child = $('child-input').value.trim();
+      const grade = $('grade-select').value;
+      const classNo = $('class-select').value;
       const purpose = $('purpose-input').value.trim();
       const y = Number($('year-input').value);
       const m = Number($('month-input').value);
       const d = Number($('day-input').value);
       const hh = $('hour-input').value;
       const mm = $('minute-input').value;
-      const p1 = $('phone1-input').value;
-      const p2 = $('phone2-input').value;
-      const p3 = $('phone3-input').value;
+      const emailId = $('email-id-input').value.trim();
+      const domain = (domainSelect.value === 'direct' ? domainInput.value : domainSelect.value).trim().replace(/^@/, '');
+      const email = (emailId + '@' + domain).toLowerCase();
 
-      if (!name) return { error: '방문자명을 적어 주세요.' };
-      if (!purpose) return { error: '방문 목적을 적어 주세요.' };
+      if (!name) return { error: '신청인 이름을 적어 주세요.' };
+      if (!child) return { error: '자녀 이름을 적어 주세요.' };
+      if (!grade || !classNo) return { error: '자녀의 학년과 반을 골라 주세요.' };
+      if (!purpose) return { error: '상담 목적을 적어 주세요.' };
 
       const date = new Date(y, m - 1, d);
       const realDate = date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
-      if (!y || !m || !d || !realDate) return { error: '방문 날짜를 바르게 적어 주세요. (예: 2026년 12월 3일)' };
+      if (!y || !m || !d || !realDate) return { error: '방문 날짜를 바르게 적어 주세요. (예: 2026년 12월 10일)' };
 
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -369,18 +444,22 @@
         return { error: '방문 시간은 8시 30분부터 16시 30분 사이로 적어 주세요.' };
       }
 
-      if (!/^01[0-9]$/.test(p1) || !/^[0-9]{3,4}$/.test(p2) || !/^[0-9]{4}$/.test(p3)) {
-        return { error: '핸드폰 번호를 바르게 적어 주세요. (예: 010 - 1234 - 5678)' };
+      if (!emailId || !domain) return { error: '이메일을 적어 주세요.' };
+      if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email) || email.length > 254) {
+        return { error: '이메일 주소를 바르게 적어 주세요. (예: hong@naver.com)' };
       }
       if (!agreeInput.checked) return { error: '개인정보 수집·이용에 동의해야 신청할 수 있어요.' };
 
       return {
         visit: {
-          visitor_name: name,
+          applicant_name: name,
+          child_name: child,
+          grade: Number(grade),
+          class_no: Number(classNo),
           purpose: purpose,
           visit_date: y + '-' + pad(m) + '-' + pad(d),
           visit_time: pad(hh) + ':' + pad(mm),
-          phone: p1 + '-' + p2 + '-' + p3,
+          parent_email: email,
           agreed: true
         }
       };
@@ -400,7 +479,7 @@
 
       const { error } = await supabaseClient.from('visits').insert(result.visit);
 
-      submitButton.textContent = '방문 신청하기';
+      submitButton.textContent = '방문 상담 신청하기';
       if (error) {
         submitButton.disabled = false;
         showMessage('신청을 보내지 못했어요. 잠시 뒤 다시 해 주세요. (' + error.message + ')', 'error');
@@ -408,9 +487,10 @@
       }
 
       form.reset();
+      domainInput.hidden = true;
       $('year-input').value = new Date().getFullYear();
       submitButton.disabled = true;
-      showMessage('신청이 접수되었습니다. 선생님이 확인하면 방문이 확정됩니다.', 'ok');
+      showMessage('신청이 접수되었습니다. 담임 선생님이 확인하면 결과를 이메일로 알려 드립니다.', 'ok');
     });
   </script>
 </body>
