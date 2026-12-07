@@ -488,7 +488,7 @@
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     // ▼ 6단계에서 Google Apps Script 주소를 넣으면 승인·반려 알림 이메일이 나간다 (비어 있으면 보내지 않음)
-    const APPS_SCRIPT_URL = '';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhVEwNYRoVzjQMoMr6ryEel98d2fR5LEQwz1X4TNh68cKOqO5-cF2cP93zdywrot5_0A/exec';
 
     const $ = (id) => document.getElementById(id);
     let me = null;                 // 로그인한 교직원 { user_id, name, role, grade, class_no }
