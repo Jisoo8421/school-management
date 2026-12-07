@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>교직원 회원가입 | 서울○○초등학교 학교 방문 사전 예약제</title>
+  <style>
+    :root {
+      --yellow: #fff6c7;
+      --yellow-deep: #ffe68a;
+      --blue: #dcecff;
+      --blue-deep: #8fb8ea;
+      --navy: #2f4a6d;
+      --ink: #33404f;
+      --muted: #7a8696;
+      --line: #d9e3ef;
+      --error: #c2410c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      color: var(--ink);
+      line-height: 1.6;
+      background:
+        radial-gradient(circle at 10% 15%, var(--yellow) 0 120px, transparent 121px),
+        radial-gradient(circle at 90% 85%, var(--blue) 0 160px, transparent 161px),
+        #fdfdfb;
+      word-break: keep-all;
+    }
+    header {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header a { color: var(--navy); text-decoration: none; font-weight: 700; }
+    header .back { font-size: 14px; font-weight: 600; color: var(--muted); }
+    main { padding: 24px 16px 64px; }
+    .card {
+      max-width: 440px;
+      margin: 0 auto;
+      background: #fff;
+      border: 2px solid var(--line);
+      border-radius: 28px;
+      padding: 32px 30px 28px;
+      box-shadow: 0 12px 30px rgba(47, 74, 109, 0.08);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--yellow-deep);
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 2px 12px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; color: var(--navy); }
+    .hint { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+    .field { margin-bottom: 16px; }
+    .field > label, .field > .label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .small { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+    input[type="text"], input[type="email"], input[type="password"], select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      font: inherit;
+      color: var(--ink);
+      background: #fbfdff;
+    }
+    select {
+      padding-right: 36px;
+      appearance: none;
+      cursor: pointer;
+      background: #fbfdff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232f4a6d' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--blue-deep); background-color: #fff; }
+
+    /* 구분 고르기 */
+    .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kind {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 15px;
+    }
+    .kind input { width: 18px; height: 18px; accent-color: var(--navy); margin: 0; }
+    .kind:has(input:checked) { border-color: var(--blue-deep); background: var(--blue); }
+
+    .email-row { display: flex; align-items: center; gap: 6px; }
+    .email-row input { flex: 1; min-width: 0; }
+    .suffix { font-weight: 700; color: var(--navy); white-space: nowrap; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    [hidden] { display: none !important; }
+
+    button {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 13px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--blue-deep);
+      color: #fff;
+      font: inherit;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #6f9bd0;
+    }
+    button:hover:not(:disabled) { transform: translateY(1px); box-shadow: 0 3px 0 #6f9bd0; }
+    button:disabled { background: #c9d3df; box-shadow: none; cursor: wait; }
+    #message {
+      margin: 16px 0 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #fff1ec;
+      color: var(--error);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    #message:empty { display: none; }
+    .note { margin: 18px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+    .note a { color: var(--navy); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html">서울○○초등학교 학교 방문 사전 예약제</a>
+    <a class="back" href="login.html">← 로그인으로</a>
+  </header>
+
+  <main>
+    <form class="card" id="signup-form" novalidate>
+      <span class="badge">교직원 전용</span>
+      <h1>교직원 회원가입</h1>
+      <p class="hint">가입한 뒤 최고 관리자가 승인하면 사용할 수 있어요.</p>
+
+      <div class="field">
+        <span class="label">구분</span>
+        <div class="kinds">
+          <label class="kind"><input type="radio" name="kind" value="teacher" checked> 담임교사</label>
+          <label class="kind"><input type="radio" name="kind" value="other"> 그 외 교직원</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="name-input">이름</label>
+        <input id="name-input" type="text" maxlength="30" placeholder="예: 김하늘" autocomplete="name">
+      </div>
+
+      <!-- 담임교사: @sen.go.kr 고정 -->
+      <div class="field" id="teacher-email-field">
+        <label for="sen-id-input">이메일</label>
+        <div class="email-row">
+          <input id="sen-id-input" type="text" maxlength="64" placeholder="아이디" autocomplete="username" autocapitalize="off" spellcheck="false">
+          <span class="suffix">@sen.go.kr</span>
+        </div>
+        <p class="small">서울시교육청 이메일(@sen.go.kr)로만 가입할 수 있어요.</p>
+      </div>
+
+      <!-- 그 외 교직원: 최고 관리자가 허용한 이메일 -->
+      <div class="field" id="other-email-field" hidden>
+        <label for="email-input">이메일</label>
+        <input id="email-input" type="email" maxlength="254" placeholder="you@example.com" autocomplete="username" autocapitalize="off" spellcheck="false">
+        <p class="small">최고 관리자가 허용 목록에 넣은 이메일만 가입할 수 있어요.</p>
+      </div>
+
+      <div class="field" id="class-field">
+        <span class="label">담임 학년·반</span>
+        <div class="two">
+          <select id="grade-select" aria-label="학년">
+            <option value="">학년 고르기</option>
+            <option value="1">1학년</option>
+            <option value="2">2학년</option>
+            <option value="3">3학년</option>
+            <option value="4">4학년</option>
+            <option value="5">5학년</option>
+            <option value="6">6학년</option>
+          </select>
+          <select id="class-select" aria-label="반">
+            <option value="">반 고르기</option>
+            <option value="1">1반</option>
+            <option value="2">2반</option>
+            <option value="3">3반</option>
+            <option value="4">4반</option>
+          </select>
+        </div>
+        <p class="small">고른 반의 상담 신청만 승인·반려할 수 있어요.</p>
+      </div>
+
+      <div class="field">
+        <label for="password-input">비밀번호</label>
+        <input id="password-input" type="password" autocomplete="new-password" placeholder="8자 이상">
+        <p class="small">이메일 비밀번호가 아니라, 이 사이트에서 쓸 새 비밀번호를 정해 주세요.</p>
+      </div>
+
+      <div class="field">
+        <label for="password2-input">비밀번호 확인</label>
+        <input id="password2-input" type="password" autocomplete="new-password">
+      </div>
+
+      <button id="signup-button" type="submit">가입 신청하기</button>
+      <p id="message" role="alert"></p>
+      <p class="note">이미 가입했다면 <a href="login.html">로그인</a>하세요.</p>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ▼ Supabase 주소와 publishable 키 (공개돼도 되는 키)
+    const SUPABASE_URL = 'https://vwuxfozkvbifqhmobudl.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GZ07JtBa52iJG-4Ln1HG-g_UsTQSy3H';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const $ = (id) => document.getElementById(id);
+    const form = $('signup-form');
+    const button = $('signup-button');
+    const message = $('message');
+
+    function kind() {
+      return document.querySelector('input[name="kind"]:checked').value;
+    }
+
+    // 구분에 따라 이메일 칸과 학년·반 칸을 바꿔 보여 준다
+    function showFields() {
+      const isTeacher = kind() === 'teacher';
+      $('teacher-email-field').hidden = !isTeacher;
+      $('class-field').hidden = !isTeacher;
+      $('other-email-field').hidden = isTeacher;
+      message.textContent = '';
+    }
+    document.querySelectorAll('input[name="kind"]').forEach((r) => r.addEventListener('change', showFields));
+
+    // 아이디 칸에 @를 통째로 적었을 때도 받아 준다 (예: kim@sen.go.kr)
+    $('sen-id-input').addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/@sen\.go\.kr$/i, '').replace(/\s/g, '');
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      message.textContent = '';
+
+      const isTeacher = kind() === 'teacher';
+      const name = $('name-input').value.trim();
+      const email = (isTeacher
+        ? $('sen-id-input').value.trim() + '@sen.go.kr'
+        : $('email-input').value.trim()).toLowerCase();
+      const grade = $('grade-select').value;
+      const classNo = $('class-select').value;
+      const password = $('password-input').value;
+      const password2 = $('password2-input').value;
+
+      if (!name) { message.textContent = '이름을 적어 주세요.'; return; }
+      if (isTeacher && !/^[a-z0-9._%+-]+@sen\.go\.kr$/.test(email)) {
+        message.textContent = '@sen.go.kr 앞의 아이디를 바르게 적어 주세요.'; return;
+      }
+      if (!isTeacher && !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) {
+        message.textContent = '이메일 주소를 바르게 적어 주세요.'; return;
+      }
+      if (isTeacher && (!grade || !classNo)) { message.textContent = '담임 학년과 반을 골라 주세요.'; return; }
+      if (password.length < 8) { message.textContent = '비밀번호는 8자 이상으로 정해 주세요.'; return; }
+      if (password !== password2) { message.textContent = '비밀번호 확인이 맞지 않아요.'; return; }
+
+      button.disabled = true;
+      button.textContent = '보내는 중…';
+
+      const metadata = isTeacher ? { name, grade, class_no: classNo } : { name };
+      const { error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { data: metadata }
+      });
+
+      if (error) {
+        button.disabled = false;
+        button.textContent = '가입 신청하기';
+        const text = (error.message || '').toLowerCase();
+        if (text.includes('already')) {
+          message.textContent = '이미 가입된 이메일이에요. 로그인해 주세요.';
+        } else if (text.includes('database error')) {
+          message.textContent = isTeacher
+            ? '가입할 수 없어요. @sen.go.kr 이메일과 담임 학년·반을 확인해 주세요.'
+            : '가입할 수 없는 이메일이에요. 최고 관리자에게 허용 목록에 넣어 달라고 요청해 주세요.';
+        } else if (text.includes('signups not allowed') || text.includes('signup is disabled')) {
+          message.textContent = '지금은 회원가입을 받지 않아요. 최고 관리자에게 문의해 주세요.';
+        } else {
+          message.textContent = '가입하지 못했어요. (' + error.message + ')';
+        }
+        return;
+      }
+
+      // 승인 전에는 쓸 수 없으니 로그아웃하고 로그인 화면으로 안내한다
+      await supabaseClient.auth.signOut();
+      location.replace('login.html?signed=1');
+    });
+  </script>
+</body>
+</html>
