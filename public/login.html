@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>관리자 로그인 | 서울○○초등학교 학교 방문 사전 예약제</title>
+  <title>교직원 로그인 | 서울○○초등학교 학교 방문 사전 예약제</title>
   <style>
     :root {
       --yellow: #fff6c7;
@@ -127,6 +127,36 @@
       font-weight: 600;
     }
     #message:empty { display: none; }
+    #notice {
+      margin: 0 0 18px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #e9f7ef;
+      color: #2f7d5b;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    #notice:empty { display: none; }
+    .signup-box {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 2px dashed var(--line);
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .signup-link {
+      display: block;
+      margin-top: 8px;
+      padding: 11px;
+      border: 2px solid var(--blue-deep);
+      border-radius: 16px;
+      color: var(--navy);
+      font-weight: 800;
+      text-decoration: none;
+      background: #fff;
+    }
+    .signup-link:hover { background: var(--blue); }
     .note {
       margin: 18px 0 0;
       font-size: 13px;
@@ -143,9 +173,10 @@
 
   <main>
     <form class="card" id="login-form">
-      <span class="badge">관리자 전용</span>
-      <h1>관리자 로그인</h1>
-      <p class="hint">학교에서 받은 관리자 계정으로 로그인하세요.</p>
+      <span class="badge">교직원 전용</span>
+      <h1>교직원 로그인</h1>
+      <p class="hint">회원가입한 이메일과 비밀번호로 로그인하세요.</p>
+      <p id="notice" role="status"></p>
 
       <label for="email-input">이메일</label>
       <input id="email-input" type="email" autocomplete="username" placeholder="you@example.com">
@@ -155,13 +186,17 @@
 
       <button id="login-button" type="submit">로그인</button>
       <p id="message" role="alert"></p>
-      <p class="note">계정이 없거나 비밀번호를 잊었다면 학교 관리자에게 문의하세요.</p>
+      <div class="signup-box">
+        처음 오셨나요?
+        <a class="signup-link" href="signup.html">교직원 회원가입</a>
+      </div>
+      <p class="note">비밀번호를 잊었다면 최고 관리자에게 문의하세요.</p>
     </form>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // ▼ 새 Supabase 프로젝트의 주소와 publishable 키로 바꿔 넣기 (index.html과 같은 값)
+    // ▼ Supabase 주소와 publishable 키 (공개돼도 되는 키)
     const SUPABASE_URL = 'https://vwuxfozkvbifqhmobudl.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GZ07JtBa52iJG-4Ln1HG-g_UsTQSy3H';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -171,25 +206,32 @@
     const passwordInput = document.getElementById('password-input');
     const loginButton = document.getElementById('login-button');
     const message = document.getElementById('message');
+    const notice = document.getElementById('notice');
 
-    // 지금 로그인한 계정이 관리자 명단(staff)에 있는지 확인한다
-    async function isStaff() {
-      const { data: userData } = await supabaseClient.auth.getUser();
-      if (!userData.user) return false;
-      const { data, error } = await supabaseClient
-        .from('staff')
-        .select('user_id')
-        .eq('user_id', userData.user.id)
-        .maybeSingle();
-      return !error && data !== null;
+    // 회원가입을 마치고 넘어왔을 때 안내
+    if (new URLSearchParams(location.search).get('signed') === '1') {
+      notice.textContent = '가입 신청이 완료되었어요. 최고 관리자가 승인하면 로그인할 수 있어요.';
     }
 
-    // 이미 로그인해 있는 관리자라면 바로 관리자 화면으로 보낸다
+    // 지금 로그인한 계정의 교직원 정보(승인 여부)를 읽는다
+    async function myStaffRow() {
+      const { data: userData } = await supabaseClient.auth.getUser();
+      if (!userData.user) return null;
+      const { data, error } = await supabaseClient
+        .from('staff')
+        .select('name, role, active')
+        .eq('user_id', userData.user.id)
+        .maybeSingle();
+      if (error) return null;
+      return data;
+    }
+
+    // 이미 로그인해 있고 승인된 교직원이면 바로 관리자 화면으로
     async function goIfAlreadyLoggedIn() {
       const { data } = await supabaseClient.auth.getSession();
-      if (data.session && await isStaff()) {
-        location.replace('admin.html');
-      }
+      if (!data.session) return;
+      const staff = await myStaffRow();
+      if (staff && staff.active) location.replace('admin.html');
     }
 
     form.addEventListener('submit', async (event) => {
@@ -205,19 +247,22 @@
       loginButton.textContent = '확인하는 중…';
 
       const { error } = await supabaseClient.auth.signInWithPassword({
-        email: emailInput.value.trim(),
+        email: emailInput.value.trim().toLowerCase(),
         password: passwordInput.value
       });
 
       if (error) {
         message.textContent = '이메일 또는 비밀번호가 맞지 않아요.';
-      } else if (await isStaff()) {
-        location.replace('admin.html');
-        return;
       } else {
-        // 로그인은 됐지만 관리자 명단에 없는 계정이면 다시 내보낸다
+        const staff = await myStaffRow();
+        if (staff && staff.active) {
+          location.replace('admin.html');
+          return;
+        }
         await supabaseClient.auth.signOut();
-        message.textContent = '관리자로 등록된 계정이 아니에요. 학교 관리자에게 문의하세요.';
+        message.textContent = staff
+          ? '가입 승인을 기다리고 있어요. 최고 관리자가 승인하면 로그인할 수 있어요.'
+          : '교직원으로 등록된 계정이 아니에요. 최고 관리자에게 문의하세요.';
       }
 
       loginButton.disabled = false;

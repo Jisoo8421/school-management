@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <title>관리자 화면 | 서울○○초등학교 학교 방문 사전 예약제</title>
+  <title>교직원 화면 | 서울○○초등학교 학교 방문 사전 예약제</title>
   <style>
     :root {
       --yellow: #fff8d1;
@@ -225,7 +225,7 @@
       border-radius: 16px;
       border: 2px solid var(--blue-line);
     }
-    table { width: 100%; min-width: 800px; border-collapse: collapse; font-size: 15px; }
+    table { width: 100%; min-width: 900px; border-collapse: collapse; font-size: 15px; }
     th, td {
       padding: 10px 12px;
       border-bottom: 1px solid var(--line);
@@ -251,23 +251,137 @@
       section { padding: 18px 14px 18px; border-radius: 20px; }
       .visit-card { flex-basis: 230px; }
     }
+    /* ===== v2 추가 ===== */
+    .who {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--yellow);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    #members-link {
+      padding: 6px 14px;
+      border: 2px solid var(--yellow-line);
+      border-radius: 999px;
+      background: var(--yellow);
+      color: var(--navy);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    #members-link:hover { background: #ffef9e; }
+    .tabs.small { margin-bottom: 12px; }
+    .tab.mine { background: #fff; }
+    .tab.all  { background: #fff3c4; }
+    .tab .n {
+      display: inline-block;
+      min-width: 22px;
+      margin-left: 4px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 12px;
+      text-align: center;
+    }
+    .class-tag {
+      display: inline-block;
+      margin-bottom: 4px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: var(--blue);
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .class-tag.mine { background: var(--peach); color: #9a3412; }
+    .locked {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #f6f6f4;
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+    .approve-button:disabled, .reject-button:disabled { opacity: .35; cursor: not-allowed; }
+    .row-buttons { display: flex; gap: 6px; justify-content: center; }
+    .edit-button {
+      padding: 3px 12px;
+      border: 2px solid var(--blue-line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--navy);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .edit-button:hover { background: #f4f8ff; }
+    td.muted { color: var(--muted); text-align: center; }
+    td.email { font-size: 14px; overflow-wrap: anywhere; }
+    .filter { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font-size: 14px; color: var(--navy); font-weight: 600; }
+    .filter input { width: 18px; height: 18px; accent-color: var(--navy); }
+
+    /* 수정·반려 창 */
+    dialog {
+      width: min(460px, calc(100vw - 32px));
+      border: 2px solid var(--line);
+      border-radius: 24px;
+      padding: 24px 24px 20px;
+      color: var(--ink);
+      box-shadow: 0 20px 50px rgba(47,74,109,.25);
+    }
+    dialog::backdrop { background: rgba(47,74,109,.35); }
+    dialog h3 { margin: 0 0 14px; color: var(--navy); font-size: 19px; }
+    dialog label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin: 10px 0 4px; }
+    dialog input, dialog select, dialog textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      font: inherit;
+      background: #fbfdff;
+    }
+    dialog textarea { resize: vertical; min-height: 80px; }
+    dialog input:focus, dialog select:focus, dialog textarea:focus { outline: none; border-color: var(--blue-deep); }
+    dialog .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+    dialog .dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    dialog .save {
+      padding: 8px 20px; border: 0; border-radius: 12px;
+      background: var(--blue-deep); color: #fff; font: inherit; font-weight: 800; cursor: pointer;
+    }
+    dialog .save.danger { background: #e8835c; }
+    dialog .cancel {
+      padding: 8px 16px; border: 2px solid var(--line); border-radius: 12px;
+      background: #fff; color: var(--navy); font: inherit; font-weight: 700; cursor: pointer;
+    }
+    dialog .dialog-message { margin: 10px 0 0; color: var(--error); font-size: 14px; font-weight: 600; }
+    dialog .dialog-message:empty { display: none; }
+    dialog .small-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body class="checking">
   <div class="topbar">
-    <h1>서울○○초등학교 학교 방문 사전 예약제 <small>관리자</small></h1>
+    <h1>서울○○초등학교 학교 방문 사전 예약제 <small>교직원</small></h1>
     <nav>
-      <span id="user-email"></span>
+      <span class="who" id="who"></span>
+      <a id="members-link" href="members.html" hidden>교직원 관리</a>
       <button class="small-button" id="refresh-button" type="button">새로고침</button>
       <button class="small-button" id="logout-button" type="button">로그아웃</button>
     </nav>
   </div>
-  <p id="checking-note">관리자인지 확인하고 있어요…</p>
+  <p id="checking-note">교직원인지 확인하고 있어요…</p>
 
   <main>
-    <!-- 위: 신청 내역 -->
+    <!-- 위: 상담 신청 내역 (대기) -->
     <section id="pending-section">
-      <h2>신청 내역 <span class="count" id="pending-count">0</span></h2>
+      <h2>상담 신청 내역</h2>
+      <div class="tabs small" role="tablist">
+        <button class="tab mine active" type="button" data-pending="mine" id="mine-tab">우리 반 신청 <span class="n" id="mine-count">0</span></button>
+        <button class="tab all" type="button" data-pending="all" id="all-tab">전체 신청 <span class="n" id="all-count">0</span></button>
+      </div>
       <div id="pending-list"></div>
       <p class="scroll-hint">← 좌우로 밀어서 더 보기 →</p>
       <p class="message" id="pending-message"></p>
@@ -280,18 +394,21 @@
         <button class="tab" type="button" data-range="week">이번 주</button>
         <button class="tab" type="button" data-range="month">이번 달</button>
       </div>
-      <p class="summary" id="summary"></p>
+      <p class="summary"><span id="summary"></span>
+        <label class="filter" id="mine-filter-label" hidden><input type="checkbox" id="mine-filter"> 우리 반만 보기</label>
+      </p>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th class="center">순</th>
               <th>방문 시간</th>
-              <th>방문자명</th>
-              <th>방문 목적</th>
-              <th>핸드폰 번호</th>
+              <th>자녀(학년·반)</th>
+              <th>신청인</th>
+              <th>상담 목적</th>
+              <th>이메일</th>
               <th class="center">방문 확인</th>
-              <th class="center">취소</th>
+              <th class="center">관리</th>
             </tr>
           </thead>
           <tbody id="approved-body"></tbody>
@@ -301,22 +418,90 @@
     </section>
   </main>
 
+  <!-- 반려 창 -->
+  <dialog id="reject-dialog">
+    <form method="dialog" id="reject-form">
+      <h3 id="reject-title">상담 신청 반려</h3>
+      <label for="reject-reason">반려 사유 (선택, 학부모님께 보내는 이메일에 들어가요)</label>
+      <textarea id="reject-reason" maxlength="300" placeholder="예: 그날은 학교 행사가 있어 다른 날로 다시 신청해 주세요."></textarea>
+      <p class="dialog-message" id="reject-message"></p>
+      <div class="dialog-buttons">
+        <button class="cancel" type="button" data-close>닫기</button>
+        <button class="save danger" type="submit" id="reject-save">반려하기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 수정 창 -->
+  <dialog id="edit-dialog">
+    <form method="dialog" id="edit-form">
+      <h3>상담 신청 수정</h3>
+      <div class="grid2">
+        <div>
+          <label for="edit-child">자녀 이름</label>
+          <input id="edit-child" maxlength="20">
+        </div>
+        <div>
+          <label for="edit-applicant">신청인 이름</label>
+          <input id="edit-applicant" maxlength="30">
+        </div>
+        <div>
+          <label for="edit-grade">학년</label>
+          <select id="edit-grade">
+            <option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option>
+            <option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option>
+          </select>
+        </div>
+        <div>
+          <label for="edit-class">반</label>
+          <select id="edit-class">
+            <option value="1">1반</option><option value="2">2반</option><option value="3">3반</option><option value="4">4반</option>
+          </select>
+        </div>
+        <div>
+          <label for="edit-date">방문 날짜</label>
+          <input id="edit-date" type="date">
+        </div>
+        <div>
+          <label for="edit-time">방문 시간</label>
+          <input id="edit-time" type="time" min="08:30" max="16:30" step="300">
+        </div>
+      </div>
+      <p class="small-note" id="edit-class-note" hidden>학년·반은 최고 관리자만 바꿀 수 있어요.</p>
+      <label for="edit-purpose">상담 목적</label>
+      <input id="edit-purpose" maxlength="200">
+      <label for="edit-email">학부모 이메일</label>
+      <input id="edit-email" type="email" maxlength="254">
+      <p class="dialog-message" id="edit-message"></p>
+      <div class="dialog-buttons">
+        <button class="cancel" type="button" data-close>닫기</button>
+        <button class="save" type="submit" id="edit-save">저장하기</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // ▼ 새 Supabase 프로젝트의 주소와 publishable 키로 바꿔 넣기 (index.html과 같은 값)
+    // ▼ Supabase 주소와 publishable 키 (공개돼도 되는 키)
     const SUPABASE_URL = 'https://vwuxfozkvbifqhmobudl.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GZ07JtBa52iJG-4Ln1HG-g_UsTQSy3H';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-    const $ = (id) => document.getElementById(id);
-    let currentUser = null;
-    let currentRange = 'today';
+    // ▼ 6단계에서 Google Apps Script 주소를 넣으면 승인·반려 알림 이메일이 나간다 (비어 있으면 보내지 않음)
+    const APPS_SCRIPT_URL = '';
 
-    // ───── 날짜 도우미 ─────
+    const $ = (id) => document.getElementById(id);
+    let me = null;                 // 로그인한 교직원 { user_id, name, role, grade, class_no }
+    let pendingTab = 'mine';
+    let currentRange = 'today';
+    let allPending = [];
+
+    // ───── 날짜·글자 도우미 ─────
     const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
     const pad = (n) => String(n).padStart(2, '0');
     const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
     const hm = (t) => (t || '').slice(0, 5);
+    const classLabel = (v) => v.grade + '학년 ' + v.class_no + '반';
 
     function prettyDate(text) {
       const [y, m, d] = text.split('-').map(Number);
@@ -324,12 +509,9 @@
       return m + '월 ' + d + '일 (' + DAYS[date.getDay()] + ')';
     }
 
-    // 오늘 / 이번 주(월~일) / 이번 달의 첫날과 마지막 날
     function rangeOf(kind) {
       const now = new Date();
-      if (kind === 'today') {
-        return { from: ymd(now), to: ymd(now) };
-      }
+      if (kind === 'today') return { from: ymd(now), to: ymd(now) };
       if (kind === 'week') {
         const monday = new Date(now);
         monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
@@ -342,7 +524,7 @@
       return { from: ymd(first), to: ymd(last) };
     }
 
-    // 글자를 넣을 때는 언제나 textContent로 넣는다 (방문자가 적은 내용이 코드로 실행되지 않게)
+    // 글자는 언제나 textContent로 넣는다 (학부모가 적은 내용이 코드로 실행되지 않게)
     function make(tag, className, text) {
       const node = document.createElement(tag);
       if (className) node.className = className;
@@ -355,152 +537,174 @@
       $(id).className = 'message ' + (type || '');
     }
 
-    // ───── 1. 관리자만 들어오게 막기 ─────
-    async function checkAdmin() {
+    // ───── 권한 ─────
+    const isAdmin = () => me.role === 'admin';
+    const isTeacher = () => me.role === 'teacher';
+    const isMine = (v) => isTeacher() && v.grade === me.grade && v.class_no === me.class_no;
+    const canManage = (v) => isAdmin() || isMine(v);      // 데이터베이스(RLS)도 같은 규칙으로 한 번 더 막는다
+
+    // ───── 1. 승인된 교직원만 들어오게 ─────
+    async function checkStaff() {
       const { data: userData } = await supabaseClient.auth.getUser();
-      if (!userData.user) {
-        location.replace('login.html');
-        return false;
-      }
-      const { data, error } = await supabaseClient
+      if (!userData.user) { location.replace('login.html'); return false; }
+      const { data } = await supabaseClient
         .from('staff')
-        .select('user_id')
+        .select('user_id, name, role, grade, class_no, active')
         .eq('user_id', userData.user.id)
         .maybeSingle();
-      if (error || !data) {
+      if (!data || !data.active) {
         await supabaseClient.auth.signOut();
         location.replace('login.html');
         return false;
       }
-      currentUser = userData.user;
-      $('user-email').textContent = currentUser.email;
+      me = data;
+
+      // 위쪽 이름표
+      $('who').textContent = isAdmin() ? '최고 관리자 · ' + me.name
+        : isTeacher() ? me.grade + '학년 ' + me.class_no + '반 담임 · ' + me.name
+        : '보안관 · ' + me.name;
+      $('members-link').hidden = !isAdmin();
+
+      // 역할에 따라 보이는 것
+      if (isTeacher()) {
+        $('mine-filter-label').hidden = false;
+      } else {
+        $('mine-tab').hidden = true;          // 최고 관리자·보안관은 '우리 반'이 없다
+        pendingTab = 'all';
+        $('all-tab').classList.add('active');
+      }
+      if (me.role === 'guard') $('pending-section').hidden = true;   // 보안관은 승인하지 않는다
+
       document.body.classList.remove('checking');
       return true;
     }
 
-    // ───── 2. 신청 내역(대기) 카드 ─────
+    // ───── 2. 상담 신청 내역(대기) ─────
     async function loadPending() {
+      if (me.role === 'guard') return;
       const { data, error } = await supabaseClient
         .from('visits')
-        .select('id, visitor_name, purpose, visit_date, visit_time, phone')
+        .select('*')
         .eq('status', '대기')
         .order('visit_date', { ascending: true })
         .order('visit_time', { ascending: true });
-
-      const list = $('pending-list');
-      list.textContent = '';
       if (error) {
         showMessage('pending-message', '신청 내역을 불러오지 못했어요. (' + error.message + ')', 'error');
         return;
       }
-      $('pending-count').textContent = data.length;
-      if (data.length === 0) {
-        list.appendChild(make('p', 'empty', '새로 들어온 신청이 없어요.'));
+      allPending = data;
+      $('mine-count').textContent = data.filter(isMine).length;
+      $('all-count').textContent = data.length;
+      renderPending();
+    }
+
+    function renderPending() {
+      const list = $('pending-list');
+      list.textContent = '';
+      const rows = pendingTab === 'mine' ? allPending.filter(isMine) : allPending;
+      if (rows.length === 0) {
+        list.appendChild(make('p', 'empty', pendingTab === 'mine' ? '우리 반에 새로 들어온 신청이 없어요.' : '새로 들어온 신청이 없어요.'));
         return;
       }
-
       const today = ymd(new Date());
-      for (const visit of data) {
+      for (const v of rows) {
         const card = make('article', 'visit-card');
+        card.appendChild(make('span', 'class-tag' + (isMine(v) ? ' mine' : ''), classLabel(v) + (isMine(v) ? ' · 우리 반' : '')));
 
         const head = make('div', 'head');
-        head.appendChild(make('span', 'name', visit.visitor_name));
+        head.appendChild(make('span', 'name', v.child_name + ' 학생'));
         const buttons = make('div', 'card-buttons');
-        const approveButton = make('button', 'approve-button', '승인');
-        approveButton.type = 'button';
-        approveButton.addEventListener('click', () => approve(visit, approveButton));
-        const rejectButton = make('button', 'reject-button', '반려');
-        rejectButton.type = 'button';
-        rejectButton.addEventListener('click', () => reject(visit, rejectButton));
-        buttons.append(approveButton, rejectButton);
+        const ok = make('button', 'approve-button', '승인');
+        const no = make('button', 'reject-button', '반려');
+        ok.type = no.type = 'button';
+        if (canManage(v)) {
+          ok.addEventListener('click', () => approve(v, ok));
+          no.addEventListener('click', () => openReject(v));
+        } else {
+          ok.disabled = no.disabled = true;
+          ok.title = no.title = classLabel(v) + ' 담임 선생님만 처리할 수 있어요';
+        }
+        buttons.append(ok, no);
         head.appendChild(buttons);
         card.appendChild(head);
 
         const info = make('dl');
         info.append(
-          make('dt', '', '방문 목적'), make('dd', '', visit.purpose),
-          make('dt', '', '방문 시간'), make('dd', '', prettyDate(visit.visit_date) + ' ' + hm(visit.visit_time)),
-          make('dt', '', '핸드폰 번호'), make('dd', '', visit.phone)
+          make('dt', '', '신청인'), make('dd', '', v.applicant_name),
+          make('dt', '', '상담 목적'), make('dd', '', v.purpose),
+          make('dt', '', '방문 시간'), make('dd', '', prettyDate(v.visit_date) + ' ' + hm(v.visit_time)),
+          make('dt', '', '이메일'), make('dd', '', v.parent_email)
         );
         card.appendChild(info);
-
-        if (visit.visit_date < today) {
-          card.appendChild(make('span', 'past-tag', '방문 날짜가 지났어요'));
-        }
+        if (v.visit_date < today) card.appendChild(make('span', 'past-tag', '방문 날짜가 지났어요'));
+        if (!canManage(v)) card.appendChild(make('p', 'locked', '🔒 ' + classLabel(v) + ' 담임 선생님만 승인·반려할 수 있어요'));
         list.appendChild(card);
       }
     }
 
-    async function approve(visit, button) {
+    document.querySelectorAll('[data-pending]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('[data-pending]').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        pendingTab = tab.dataset.pending;
+        renderPending();
+      });
+    });
+
+    // 승인
+    async function approve(v, button) {
       button.disabled = true;
       const { data, error } = await supabaseClient
         .from('visits')
-        .update({
-          status: '승인',
-          approved_at: new Date().toISOString(),
-          approved_by: currentUser.id
-        })
-        .eq('id', visit.id)
+        .update({ status: '승인' })
+        .eq('id', v.id)
         .eq('status', '대기')
         .select('id');
-
       if (error || !data || data.length === 0) {
         button.disabled = false;
         showMessage('pending-message', '승인하지 못했어요. 새로고침한 뒤 다시 해 주세요.' + (error ? ' (' + error.message + ')' : ''), 'error');
         return;
       }
-      showMessage('pending-message', visit.visitor_name + '님의 방문을 승인했습니다.', 'ok');
+      showMessage('pending-message', v.child_name + ' 학생 학부모님의 상담을 승인했습니다.' + await notify(v.id), 'ok');
       await refresh();
     }
 
-    // 반려: 받아들이지 않는 신청을 지운다 (되돌릴 수 없음)
-    async function reject(visit, button) {
-      const ok = confirm(visit.visitor_name + '님의 신청을 반려할까요?\n반려하면 신청 내역이 지워지고 되돌릴 수 없어요.\n방문자에게는 따로 연락해 주세요.');
-      if (!ok) return;
-      button.disabled = true;
-      const done = await removeVisit(visit.id, 'pending-message');
-      if (!done) {
-        button.disabled = false;
-        return;
-      }
-      showMessage('pending-message', visit.visitor_name + '님의 신청을 반려했습니다.', 'ok');
-      await refresh();
+    // 반려 (사유를 적는 창)
+    let rejectTarget = null;
+    function openReject(v) {
+      rejectTarget = v;
+      $('reject-title').textContent = v.child_name + ' 학생(' + classLabel(v) + ') 상담 신청 반려';
+      $('reject-reason').value = '';
+      $('reject-message').textContent = '';
+      $('reject-dialog').showModal();
     }
 
-    // 승인된 방문 취소: 표에서 지운다 (되돌릴 수 없음)
-    async function cancelVisit(visit, button) {
-      const ok = confirm(visit.visitor_name + '님의 방문(' + prettyDate(visit.visit_date) + ' ' + hm(visit.visit_time) + ')을 취소하고 지울까요?\n지우면 되돌릴 수 없어요.');
-      if (!ok) return;
-      button.disabled = true;
-      const done = await removeVisit(visit.id, 'approved-message');
-      if (!done) {
-        button.disabled = false;
-        return;
-      }
-      showMessage('approved-message', visit.visitor_name + '님의 방문을 취소했습니다.', 'ok');
-      await refresh();
-    }
-
-    // 반려와 취소가 함께 쓰는 지우기
-    async function removeVisit(id, messageId) {
+    $('reject-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const v = rejectTarget;
+      $('reject-save').disabled = true;
       const { data, error } = await supabaseClient
         .from('visits')
-        .delete()
-        .eq('id', id)
+        .update({ status: '반려', reject_reason: $('reject-reason').value.trim() || null })
+        .eq('id', v.id)
+        .eq('status', '대기')
         .select('id');
+      $('reject-save').disabled = false;
       if (error || !data || data.length === 0) {
-        showMessage(messageId, '지우지 못했어요. 새로고침한 뒤 다시 해 주세요.' + (error ? ' (' + error.message + ')' : ''), 'error');
-        return false;
+        $('reject-message').textContent = '반려하지 못했어요.' + (error ? ' (' + error.message + ')' : '');
+        return;
       }
-      return true;
-    }
+      $('reject-dialog').close();
+      showMessage('pending-message', v.child_name + ' 학생 학부모님의 상담 신청을 반려했습니다.' + await notify(v.id), 'ok');
+      await refresh();
+    });
 
-    // ───── 3. 승인된 방문 표 (오늘 / 이번 주 / 이번 달) ─────
+    // ───── 3. 승인된 방문 표 ─────
     async function loadApproved() {
       const range = rangeOf(currentRange);
       const { data, error } = await supabaseClient
         .from('visits')
-        .select('id, visitor_name, purpose, visit_date, visit_time, phone, checked_in')
+        .select('*')
         .eq('status', '승인')
         .gte('visit_date', range.from)
         .lte('visit_date', range.to)
@@ -513,83 +717,164 @@
         showMessage('approved-message', '방문 명단을 불러오지 못했어요. (' + error.message + ')', 'error');
         return;
       }
-      const checked = data.filter((v) => v.checked_in).length;
-      $('summary').textContent = '승인된 방문 ' + data.length + '건 · 방문 확인 ' + checked + '건';
+      const rows = $('mine-filter').checked ? data.filter(isMine) : data;
+      const checked = rows.filter((v) => v.checked_in).length;
+      $('summary').textContent = '승인된 방문 ' + rows.length + '건 · 방문 확인 ' + checked + '건';
 
-      if (data.length === 0) {
+      if (rows.length === 0) {
         const row = make('tr');
         const cell = make('td', 'center empty', '이 기간에 승인된 방문이 없어요.');
-        cell.colSpan = 7;
+        cell.colSpan = 8;
         row.appendChild(cell);
         body.appendChild(row);
         return;
       }
 
-      data.forEach((visit, index) => {
-        const row = make('tr', visit.checked_in ? 'done' : '');
-        const when = currentRange === 'today'
-          ? hm(visit.visit_time)
-          : prettyDate(visit.visit_date) + ' ' + hm(visit.visit_time);
-
+      rows.forEach((v, index) => {
+        const row = make('tr', v.checked_in ? 'done' : '');
+        const when = currentRange === 'today' ? hm(v.visit_time) : prettyDate(v.visit_date) + ' ' + hm(v.visit_time);
         row.append(
           make('td', 'center', String(index + 1)),
           make('td', 'when', when),
-          make('td', 'name', visit.visitor_name),
-          make('td', 'purpose', visit.purpose),
-          make('td', '', visit.phone)
+          make('td', 'name', v.child_name + ' (' + classLabel(v) + ')'),
+          make('td', '', v.applicant_name),
+          make('td', 'purpose', v.purpose),
+          make('td', 'email', v.parent_email)
         );
 
         const checkCell = make('td', 'center');
         const box = make('input', 'check');
         box.type = 'checkbox';
-        box.checked = visit.checked_in;
-        box.setAttribute('aria-label', visit.visitor_name + ' 방문 확인');
-        box.addEventListener('change', () => setChecked(visit, box, row));
+        box.checked = v.checked_in;
+        box.setAttribute('aria-label', v.child_name + ' 방문 확인');
+        box.addEventListener('change', () => setChecked(v, box, row));
         checkCell.appendChild(box);
         row.appendChild(checkCell);
 
-        const deleteCell = make('td', 'center');
-        const deleteButton = make('button', 'delete-button', '삭제');
-        deleteButton.type = 'button';
-        deleteButton.addEventListener('click', () => cancelVisit(visit, deleteButton));
-        deleteCell.appendChild(deleteButton);
-        row.appendChild(deleteCell);
-
+        if (canManage(v)) {
+          const cell = make('td', 'center');
+          const wrap = make('div', 'row-buttons');
+          const edit = make('button', 'edit-button', '수정');
+          const del = make('button', 'delete-button', '삭제');
+          edit.type = del.type = 'button';
+          edit.addEventListener('click', () => openEdit(v));
+          del.addEventListener('click', () => removeVisit(v, del));
+          wrap.append(edit, del);
+          cell.appendChild(wrap);
+          row.appendChild(cell);
+        } else {
+          row.appendChild(make('td', 'muted', '—'));
+        }
         body.appendChild(row);
       });
     }
 
-    async function setChecked(visit, box, row) {
+    async function setChecked(v, box, row) {
       box.disabled = true;
-      const { data, error } = await supabaseClient
-        .from('visits')
-        .update({
-          checked_in: box.checked,
-          checked_at: box.checked ? new Date().toISOString() : null
-        })
-        .eq('id', visit.id)
-        .select('id');
+      const { data, error } = await supabaseClient.rpc('set_checked', { p_id: v.id, p_checked: box.checked });
       box.disabled = false;
-
-      if (error || !data || data.length === 0) {
-        box.checked = !box.checked;   // 저장하지 못했으면 원래대로 되돌린다
+      if (error || data !== true) {
+        box.checked = !box.checked;
         showMessage('approved-message', '방문 확인을 저장하지 못했어요.' + (error ? ' (' + error.message + ')' : ''), 'error');
         return;
       }
       row.classList.toggle('done', box.checked);
-      showMessage('approved-message', '');
       loadApproved();
     }
 
-    // ───── 4. 버튼과 자동 새로고침 ─────
-    document.querySelectorAll('.tab').forEach((tab) => {
+    async function removeVisit(v, button) {
+      const ok = confirm(v.child_name + ' 학생(' + classLabel(v) + ') 상담(' + prettyDate(v.visit_date) + ' ' + hm(v.visit_time) + ')을 취소하고 지울까요?\n지우면 되돌릴 수 없어요.');
+      if (!ok) return;
+      button.disabled = true;
+      const { data, error } = await supabaseClient.from('visits').delete().eq('id', v.id).select('id');
+      if (error || !data || data.length === 0) {
+        button.disabled = false;
+        showMessage('approved-message', '지우지 못했어요.' + (error ? ' (' + error.message + ')' : ''), 'error');
+        return;
+      }
+      showMessage('approved-message', v.child_name + ' 학생 상담을 취소했습니다.', 'ok');
+      await refresh();
+    }
+
+    // ───── 4. 수정 창 ─────
+    let editTarget = null;
+    function openEdit(v) {
+      editTarget = v;
+      $('edit-child').value = v.child_name;
+      $('edit-applicant').value = v.applicant_name;
+      $('edit-grade').value = String(v.grade);
+      $('edit-class').value = String(v.class_no);
+      $('edit-date').value = v.visit_date;
+      $('edit-time').value = hm(v.visit_time);
+      $('edit-purpose').value = v.purpose;
+      $('edit-email').value = v.parent_email;
+      // 담임은 자기 반 신청을 다른 반으로 옮길 수 없다
+      $('edit-grade').disabled = $('edit-class').disabled = !isAdmin();
+      $('edit-class-note').hidden = isAdmin();
+      $('edit-message').textContent = '';
+      $('edit-dialog').showModal();
+    }
+
+    $('edit-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const changes = {
+        child_name: $('edit-child').value.trim(),
+        applicant_name: $('edit-applicant').value.trim(),
+        grade: Number($('edit-grade').value),
+        class_no: Number($('edit-class').value),
+        visit_date: $('edit-date').value,
+        visit_time: $('edit-time').value,
+        purpose: $('edit-purpose').value.trim(),
+        parent_email: $('edit-email').value.trim().toLowerCase()
+      };
+      const msg = $('edit-message');
+      if (!changes.child_name || !changes.applicant_name || !changes.purpose) { msg.textContent = '빈 칸을 채워 주세요.'; return; }
+      if (!changes.visit_date || !changes.visit_time) { msg.textContent = '방문 날짜와 시간을 넣어 주세요.'; return; }
+      if (changes.visit_time < '08:30' || changes.visit_time > '16:30') { msg.textContent = '방문 시간은 08:30~16:30 사이로 넣어 주세요.'; return; }
+      if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(changes.parent_email)) { msg.textContent = '이메일 주소를 바르게 넣어 주세요.'; return; }
+      if (!isAdmin()) { delete changes.grade; delete changes.class_no; }
+
+      $('edit-save').disabled = true;
+      const { data, error } = await supabaseClient.from('visits').update(changes).eq('id', editTarget.id).select('id');
+      $('edit-save').disabled = false;
+      if (error || !data || data.length === 0) {
+        msg.textContent = '저장하지 못했어요.' + (error ? ' (' + error.message + ')' : '');
+        return;
+      }
+      $('edit-dialog').close();
+      showMessage('approved-message', changes.child_name + ' 학생 상담 내용을 고쳤습니다.', 'ok');
+      await refresh();
+    });
+
+    document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+
+    // ───── 5. 알림 이메일 (6단계에서 연결) ─────
+    async function notify(visitId) {
+      if (!APPS_SCRIPT_URL) return '';
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ visitId: visitId, accessToken: data.session.access_token })
+        });
+        const result = await res.json();
+        return result.ok ? ' 알림 이메일을 보냈어요.' : ' (알림 이메일은 보내지 못했어요: ' + result.error + ')';
+      } catch (e) {
+        return ' (알림 이메일은 보내지 못했어요.)';
+      }
+    }
+
+    // ───── 6. 탭·버튼·자동 새로고침 ─────
+    document.querySelectorAll('[data-range]').forEach((tab) => {
       tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+        document.querySelectorAll('[data-range]').forEach((t) => t.classList.remove('active'));
         tab.classList.add('active');
         currentRange = tab.dataset.range;
         loadApproved();
       });
     });
+    $('mine-filter').addEventListener('change', loadApproved);
 
     async function refresh() {
       await Promise.all([loadPending(), loadApproved()]);
@@ -602,9 +887,11 @@
     });
 
     (async () => {
-      if (await checkAdmin()) {
+      if (await checkStaff()) {
         await refresh();
-        setInterval(refresh, 60 * 1000);   // 1분마다 새 신청을 다시 불러온다
+        setInterval(() => {
+          if (!document.querySelector('dialog[open]')) refresh();   // 창을 열어 둔 동안은 멈춘다
+        }, 60 * 1000);
       }
     })();
   </script>
